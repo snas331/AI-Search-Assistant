@@ -8,3 +8,33 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface SearchInput {
+  /**
+   * The user's search query
+   * @minLength 1
+   */
+  query: string;
+  /** Maximum number of search results to return */
+  max_results?: number;
+}
+
+export interface WebResult {
+  title: string;
+  url: string;
+  content: string;
+  /** @nullable */
+  score?: number | null;
+}
+
+export interface SearchOutput {
+  /** AI-generated answer based on search results */
+  answer: string;
+  /** The original search query */
+  query: string;
+  results: WebResult[];
+}
+
+export interface ErrorResponse {
+  error: string;
+}

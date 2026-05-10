@@ -1,6 +1,6 @@
-# [Project name]
+# AI Search
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+An AI-powered search engine that takes user queries, searches the web via Tavily, and generates synthesized answers using Groq LLM — with web sources shown in a side panel.
 
 ## Run & Operate
 
@@ -9,28 +9,43 @@ _Replace the heading above with the project's name, and this line with one sente
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required env: `TAVILY_API_KEY`, `GROQ_API_KEY`
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
+- Frontend: React + Vite (artifacts/ai-search)
+- API: Express 5 (artifacts/api-server)
+- DB: PostgreSQL + Drizzle ORM (not used currently)
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
+- Search: Tavily API
+- LLM: Groq (llama-3.3-70b-versatile)
+- Markdown: react-markdown
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — API contract source of truth
+- `artifacts/api-server/src/routes/search.ts` — search route (Tavily + Groq)
+- `artifacts/ai-search/src/pages/home.tsx` — main search UI
+- `lib/api-client-react/src/generated/` — generated React Query hooks
+- `lib/api-zod/src/generated/` — generated Zod schemas
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Search is done server-side in the Express API server to keep API keys safe
+- Tavily is called first for web results, then results + query are sent to Groq for synthesis
+- Groq uses `llama-3.3-70b-versatile` model for fast, high-quality answers
+- Frontend uses the Orval-generated `useSearch` mutation hook (not raw fetch)
+- react-markdown renders the AI answer with proper formatting
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Users type any query and get:
+1. An AI-synthesized answer in the main panel (left/center), rendered as markdown with citations
+2. Web search sources in the right panel with favicons, clickable titles, and content snippets
+3. Skeleton loading states while the search runs
 
 ## User preferences
 
@@ -38,7 +53,9 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- `react-markdown` needs `react`/`react-dom` aliases in vite.config.ts to avoid duplicate React instances
+- API keys are server-side only (never exposed to frontend)
+- After each OpenAPI spec change, re-run codegen before using the updated types
 
 ## Pointers
 

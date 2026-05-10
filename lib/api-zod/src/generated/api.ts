@@ -14,3 +14,31 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Performs web search via Tavily and generates an AI answer via Groq
+ * @summary AI-powered search
+ */
+
+export const searchBodyMaxResultsDefault = 5;
+
+export const SearchBody = zod.object({
+  query: zod.string().min(1).describe("The user's search query"),
+  max_results: zod
+    .number()
+    .default(searchBodyMaxResultsDefault)
+    .describe("Maximum number of search results to return"),
+});
+
+export const SearchResponse = zod.object({
+  answer: zod.string().describe("AI-generated answer based on search results"),
+  query: zod.string().describe("The original search query"),
+  results: zod.array(
+    zod.object({
+      title: zod.string(),
+      url: zod.string(),
+      content: zod.string(),
+      score: zod.number().nullish(),
+    }),
+  ),
+});
